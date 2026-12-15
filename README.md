@@ -32,11 +32,10 @@ Stop the website with Ctrl+C. On Windows use `python` instead of `python3`.
 | Dictionary (hash map) | `services/triage.py` | Find a patient by ID | O(1) |
 | Queue (`deque`) | `services/allocator.py` | Free beds / ICU / ventilators | O(1) |
 | Linked list | `ds/linked_list.py` | Each patient's treatment history | append O(1) |
-| Stack | `ds/stack.py` | Undo last action (LIFO) | O(1) |
 | Graph + Dijkstra | `ds/graph.py` | Nearest hospital with a free resource | O((V + E) log V) |
 | Merge sort | `services/reports.py` | Sorted queue and reports | O(n log n) |
 
-The heap, linked list, stack, graph, Dijkstra and merge sort are written by hand.
+The heap, linked list, graph, Dijkstra and merge sort are written by hand.
 
 ## Features
 
@@ -49,7 +48,6 @@ The heap, linked list, stack, graph, Dijkstra and merge sort are written by hand
 7. View waiting queue
 8. View resources
 9. Reports
-10. Undo last action (stack)
 
 When no resource is free, "Treat next patient" uses Dijkstra to offer a transfer to the nearest hospital.
 
@@ -73,9 +71,9 @@ MongoDB collections: `patients` (one document per patient), `resources` (one per
 server.py        website server (Python standard library only)
 storage.py       saves to MongoDB
 simulate.py      heap vs normal queue simulation (chart needs: pip install matplotlib)
-ds/              heap, linked list, stack, graph
+ds/              heap, linked list, graph
 models/          Patient, Resource
-services/        triage, allocator, routing, reports, undo
+services/        triage, allocator, routing, reports
 web/             index.html, style.css, app.js
 tests/           unit tests
 ```

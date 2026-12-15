@@ -35,19 +35,6 @@ class MinHeap:
         self.sift_up(i)
         self.sift_down(self.find(item))
 
-    # Remove any item, not just the top. Used when a registration is undone.
-    def remove(self, item):
-        i = self.find(item)
-        if i == -1:
-            return
-        last = len(self.data) - 1
-        self.swap(i, last)
-        self.data.pop()
-        if i < len(self.data):
-            moved = self.data[i]
-            self.sift_up(i)
-            self.sift_down(self.find(moved))
-
     # Copy of the list in heap order (only the first item is guaranteed to be the smallest).
     def items(self):
         return list(self.data)

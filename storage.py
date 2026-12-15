@@ -70,14 +70,10 @@ def load():
 
 # Called after every action. upsert=True inserts a document if it is not there yet.
 def save(triage, allocator):
-    pids = []
     for p in triage.patients.values():
         doc = p.to_dict()
         doc["_id"] = p.pid
         db.patients.replace_one({"_id": p.pid}, doc, upsert=True)
-        pids.append(p.pid)
-    # Delete patients that no longer exist (removed by Undo).
-    db.patients.delete_many({"_id": {"$nin": pids}})
 
     for r in allocator.resources.values():
         doc = r.to_dict()

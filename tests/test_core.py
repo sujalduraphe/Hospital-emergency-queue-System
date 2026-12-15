@@ -6,7 +6,6 @@ import unittest
 from ds.graph import Graph
 from ds.heap import MinHeap
 from ds.linked_list import LinkedList
-from ds.stack import Stack
 from services.allocator import ResourceAllocator
 from services.reports import merge_sort
 from services.triage import TriageSystem
@@ -22,14 +21,6 @@ class TestHeap(unittest.TestCase):
             result.append(h.pop())
         self.assertEqual(result, [1, 2, 3, 5, 8, 9])
         self.assertIsNone(h.pop())
-
-    def test_remove(self):
-        h = MinHeap()
-        items = [[4], [1], [7], [3]]
-        for x in items:
-            h.push(x)
-        h.remove(items[1])
-        self.assertEqual(h.pop(), [3])
 
 
 class TestTriage(unittest.TestCase):
@@ -58,13 +49,6 @@ class TestTriage(unittest.TestCase):
         b = t.register("B", 40, "cold", 5)
         t.update_condition(b.pid, 1)
         self.assertIs(t.next_patient(), b)
-
-    def test_unregister(self):
-        t = TriageSystem()
-        a = t.register("A", 30, "cold", 5)
-        t.unregister(a.pid)
-        self.assertIsNone(t.next_patient())
-        self.assertNotIn(a.pid, t.patients)
 
 
 class TestAllocator(unittest.TestCase):
@@ -96,15 +80,11 @@ class TestOthers(unittest.TestCase):
         self.assertEqual(merge_sort([5, 2, 9, 1]), [1, 2, 5, 9])
         self.assertEqual(merge_sort([5, 2, 9, 1], reverse=True), [9, 5, 2, 1])
 
-    def test_linked_list_and_stack(self):
+    def test_linked_list(self):
         ll = LinkedList()
         for x in ["a", "b", "c"]:
             ll.append(x)
         self.assertEqual(ll.to_list(), ["a", "b", "c"])
-        s = Stack()
-        s.push(1)
-        s.push(2)
-        self.assertEqual(s.pop(), 2)
 
 
 if __name__ == "__main__":

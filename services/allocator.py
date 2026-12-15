@@ -49,15 +49,6 @@ class ResourceAllocator:
         self.assign(patient, rid)
         return rid
 
-    # Give back one particular resource. Used when a discharge is undone.
-    def allocate_specific(self, patient, rid):
-        res = self.resources[rid]
-        if not res.is_free():
-            return False
-        self.free[res.rtype].remove(rid)
-        self.assign(patient, rid)
-        return True
-
     # Free a resource and put it at the back of its queue.
     def release(self, rid):
         res = self.resources[rid]

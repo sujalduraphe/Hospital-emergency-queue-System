@@ -11,11 +11,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
 
 import storage
-from ds.stack import Stack
 from models.patient import SEVERITY_LABELS
 from services import reports
 from services.routing import HERE, build_default_network, nearest_hospital_with
-from services.undo import undo_action
 
 PORT = 8000
 WEB_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
@@ -25,8 +23,6 @@ SUGGESTED_RESOURCE = {1: "icu", 2: "bed", 3: "bed", 4: "none", 5: "none"}
 # Shared state for every request: loaded from MongoDB once when the server starts.
 triage, allocator = storage.load()
 network, availability = build_default_network()
-# Every action pushes a tuple here; Undo pops the latest one (last in, first out).
-undo = Stack()
 
 
 # An error the user should see, e.g. "No patients waiting." Sent back as HTTP 400.
@@ -114,7 +110,6 @@ def api_state():
         "avg_wait": reports.avg_wait_time(everyone),
         "avg_by_severity": avg_by_severity,
         "longest": patients_json(longest[:5]),
-        "can_undo": not undo.is_empty(),
     }
 
 
@@ -134,7 +129,6 @@ def api_patient(query):
 def assign_resource(p, rtype):
     rid = allocator.allocate(p, rtype)
     if rid is not None:
-        undo.push(("allocate", p.pid, rid))
         return {"message": f"Assigned {rid} to {p.pid}."}
     result = nearest_hospital_with(network, HERE, rtype, availability)
     if result is None:
@@ -159,7 +153,6 @@ def api_register(body):
     else:
         severity = check_severity(severity)
     p = triage.register(name, age, symptoms, severity)
-    undo.push(("register", p.pid))
     return {"message": f"Registered {p.pid} ({p.name}) as {severity} - {p.label()}. "
                        f"Queue position {triage.position(p.pid)}."}
 
@@ -172,7 +165,6 @@ def api_treat(body):
     p = triage.next_patient()
     if p is None:
         raise ApiError("No patients waiting.")
-    undo.push(("treat", p.pid))
     if choice == "auto":
         rtype = SUGGESTED_RESOURCE[p.severity]
     else:
@@ -192,7 +184,6 @@ def api_update(body):
     if severity == p.severity:
         raise ApiError(f"Severity is already {severity}.")
     old = triage.update_condition(p.pid, severity)
-    undo.push(("update", p.pid, old))
     return {"message": f"{p.pid} changed {old} -> {severity}. New queue position {triage.position(p.pid)}."}
 
 
@@ -209,7 +200,6 @@ def api_transfer(body):
     hospital = str(body.get("hospital", "another hospital"))
     p.status = "transferred"
     p.log("Transferred to " + hospital)
-    undo.push(("transfer", p.pid))
     return {"message": f"{p.pid} transferred to {hospital}."}
 
 
@@ -219,7 +209,6 @@ def api_discharge(body):
     rid = p.resource
     p.status = "discharged"
     p.end_time = time.time()
-    undo.push(("discharge", p.pid, rid))
     if rid is None:
         p.log("Discharged")
         return {"message": f"{p.pid} discharged."}
@@ -227,14 +216,6 @@ def api_discharge(body):
     p.resource = None
     p.log("Discharged, released " + rid)
     return {"message": f"{p.pid} discharged. {rid} is free again."}
-
-
-# Reverse the most recent action (see services/undo.py).
-def api_undo(body):
-    action = undo.pop()
-    if action is None:
-        raise ApiError("Nothing to undo.")
-    return {"message": undo_action(action, triage, allocator)}
 
 
 # GET requests only read data.
@@ -262,8 +243,6 @@ def run_post_api(path, body):
         result = api_transfer(body)
     elif path == "/api/discharge":
         result = api_discharge(body)
-    elif path == "/api/undo":
-        result = api_undo(body)
     else:
         return None
     try:

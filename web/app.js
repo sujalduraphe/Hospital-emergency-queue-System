@@ -276,7 +276,6 @@ async function refresh() {
   renderSeen(s.seen);
   renderResources(s);
   renderReports(s);
-  byId("undoBtn").disabled = !s.can_undo;
 }
 
 // Shown when nothing is free here: the server's Dijkstra result with distance and route.
@@ -325,11 +324,6 @@ byId("symptoms").onchange = async function () {
   }
   const r = await api("/api/suggest?symptoms=" + encodeURIComponent(text));
   byId("suggestHint").textContent = "Suggested severity: " + r.severity + " - " + r.label;
-};
-
-// Undo pops the latest action from the server's stack.
-byId("undoBtn").onclick = function () {
-  act("/api/undo", {});
 };
 
 byId("treatBtn").onclick = function () {

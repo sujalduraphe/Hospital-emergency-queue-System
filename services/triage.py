@@ -60,7 +60,7 @@ class TriageSystem:
         return p
 
     # Change a waiting patient's severity and let the heap move them up or down.
-    # Returns the old severity so Undo can restore it.
+    # Returns the old severity (shown in the message).
     def update_condition(self, pid, new_severity):
         p = self.search(pid)
         if p is None or p.status != "waiting":
@@ -91,17 +91,3 @@ class TriageSystem:
             if other < p:
                 position = position + 1
         return position
-
-    # Used by Undo: remove a patient from both the dictionary and the heap.
-    def unregister(self, pid):
-        p = self.search(pid)
-        if p is not None:
-            del self.patients[p.pid]
-            self.queue.remove(p)
-
-    # Used by Undo: put a patient back into the waiting queue.
-    def requeue(self, p):
-        p.status = "waiting"
-        p.start_time = None
-        p.log("Returned to waiting queue")
-        self.queue.push(p)
