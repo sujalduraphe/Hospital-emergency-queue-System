@@ -25,7 +25,7 @@ class Patient:
         self.arrival_time = time.time()
         self.start_time = None
         self.end_time = None
-        # waiting -> treating -> discharged (or transferred)
+        # waiting -> treating -> discharged
         self.status = "waiting"
         self.resource = None  # id of the assigned bed / ICU / ventilator, e.g. "ICU-01"
         self.history = LinkedList()

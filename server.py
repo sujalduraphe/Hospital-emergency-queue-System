@@ -13,7 +13,6 @@ from urllib.parse import parse_qs, urlparse
 import storage
 from models.patient import SEVERITY_LABELS
 from services import reports
-from services.routing import HERE, build_default_network, nearest_hospital_with
 
 PORT = 8000
 WEB_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
@@ -22,7 +21,6 @@ SUGGESTED_RESOURCE = {1: "icu", 2: "bed", 3: "bed", 4: "none", 5: "none"}
 
 # Shared state for every request: loaded from MongoDB once when the server starts.
 triage, allocator = storage.load()
-network, availability = build_default_network()
 
 
 # An error the user should see, e.g. "No patients waiting." Sent back as HTTP 400.
@@ -124,18 +122,12 @@ def api_patient(query):
     return {"patient": patient_json(p)}
 
 
-# Give a free resource from the queue. If none is free, use Dijkstra to suggest
-# the nearest hospital that has one (the browser then asks whether to transfer).
+# Give a free resource from the queue, or say that none is free.
 def assign_resource(p, rtype):
     rid = allocator.allocate(p, rtype)
     if rid is not None:
         return {"message": f"Assigned {rid} to {p.pid}."}
-    result = nearest_hospital_with(network, HERE, rtype, availability)
-    if result is None:
-        return {"message": f"No free {rtype} here or nearby. {p.pid} stays under treatment here."}
-    hospital, km, path = result
-    transfer = {"pid": p.pid, "name": p.name, "hospital": hospital, "km": km, "path": path, "rtype": rtype}
-    return {"message": f"No free {rtype} here. Nearest with one: {hospital} ({km} km).", "transfer": transfer}
+    return {"message": f"No free {rtype}. {p.pid} stays under treatment without one."}
 
 
 # Validate the form, then add the patient to the dictionary and the heap.
@@ -195,14 +187,6 @@ def api_allocate(body):
     return assign_resource(p, rtype)
 
 
-def api_transfer(body):
-    p = get_patient(body.get("pid", ""), "treating")
-    hospital = str(body.get("hospital", "another hospital"))
-    p.status = "transferred"
-    p.log("Transferred to " + hospital)
-    return {"message": f"{p.pid} transferred to {hospital}."}
-
-
 # Finish treatment and return the patient's resource to the free queue.
 def api_discharge(body):
     p = get_patient(body.get("pid", ""), "treating")
@@ -239,8 +223,6 @@ def run_post_api(path, body):
         result = api_update(body)
     elif path == "/api/allocate":
         result = api_allocate(body)
-    elif path == "/api/transfer":
-        result = api_transfer(body)
     elif path == "/api/discharge":
         result = api_discharge(body)
     else:

@@ -3,7 +3,6 @@
 
 import unittest
 
-from ds.graph import Graph
 from ds.heap import MinHeap
 from ds.linked_list import LinkedList
 from services.allocator import ResourceAllocator
@@ -66,16 +65,6 @@ class TestAllocator(unittest.TestCase):
 
 
 class TestOthers(unittest.TestCase):
-    # The direct road A-B is 4 km, but A-C-B is 1 + 2 = 3 km, so Dijkstra must choose A-C-B.
-    def test_dijkstra(self):
-        g = Graph()
-        g.add_edge("A", "B", 4)
-        g.add_edge("A", "C", 1)
-        g.add_edge("C", "B", 2)
-        dist, prev = g.dijkstra("A")
-        self.assertEqual(dist["B"], 3)
-        self.assertEqual(g.get_path(prev, "B"), ["A", "C", "B"])
-
     def test_merge_sort(self):
         self.assertEqual(merge_sort([5, 2, 9, 1]), [1, 2, 5, 9])
         self.assertEqual(merge_sort([5, 2, 9, 1], reverse=True), [9, 5, 2, 1])

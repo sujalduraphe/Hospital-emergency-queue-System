@@ -16,15 +16,6 @@
   <div id="stats" class="stats"></div>
   <div id="toast" class="toast hidden"></div>
 
-  <!-- Shown when nothing is free: nearest hospital found by Dijkstra -->
-  <div id="transferBox" class="transfer hidden">
-    <p id="transferText"></p>
-    <div>
-      <button id="transferYes">Transfer patient</button>
-      <button id="transferNo" class="secondary">Keep here</button>
-    </div>
-  </div>
-
   <main class="grid">
     <!-- Register: severity is suggested from the symptoms (staff can change it) -->
     <section class="card">
@@ -76,7 +67,7 @@
       <div id="resources"></div>
     </section>
 
-    <!-- Patients seen: under treatment, discharged or transferred -->
+    <!-- Patients seen: under treatment or discharged -->
     <section class="card span2">
       <h2>Patients seen</h2>
       <table>

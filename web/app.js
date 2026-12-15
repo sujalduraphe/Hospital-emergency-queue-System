@@ -4,7 +4,6 @@
 
 const SEVERITY = { 1: "Critical", 2: "Emergency", 3: "Urgent", 4: "Less urgent", 5: "Minor" };
 const RESOURCE_TYPES = ["bed", "icu", "ventilator"];
-let pendingTransfer = null;
 let toastTimer = null;
 
 function byId(id) {
@@ -91,9 +90,6 @@ async function act(path, body) {
   try {
     const result = await api(path, body);
     toast(result.message);
-    if (result.transfer) {
-      showTransfer(result.transfer);
-    }
     await refresh();
     return result;
   } catch (error) {
@@ -252,7 +248,6 @@ function renderReports(s) {
   const box = byId("reports");
   box.innerHTML = "";
   box.append(kv("Registered", s.total));
-  box.append(kv("Transferred", s.counts.transferred || 0));
   box.append(kv("Avg wait", formatWait(s.avg_wait)));
 
   box.append(el("h3", "Average wait by severity", "kv"));
@@ -277,28 +272,6 @@ async function refresh() {
   renderResources(s);
   renderReports(s);
 }
-
-// Shown when nothing is free here: the server's Dijkstra result with distance and route.
-function showTransfer(t) {
-  pendingTransfer = t;
-  byId("transferText").textContent =
-    t.pid + " (" + t.name + ") needs a " + t.rtype.toUpperCase() + ". Nearest with one free: " +
-    t.hospital + ", " + t.km + " km. Route: " + t.path.join(" -> ");
-  show("transferBox", true);
-}
-
-byId("transferYes").onclick = async function () {
-  show("transferBox", false);
-  if (pendingTransfer) {
-    await act("/api/transfer", { pid: pendingTransfer.pid, hospital: pendingTransfer.hospital });
-  }
-  pendingTransfer = null;
-};
-
-byId("transferNo").onclick = function () {
-  show("transferBox", false);
-  pendingTransfer = null;
-};
 
 byId("registerForm").onsubmit = async function (event) {
   event.preventDefault();

@@ -104,7 +104,6 @@ tr.top td { background: #fff5f5; }
 .status { font-size: 12px; font-weight: 600; text-transform: capitalize; }
 .status.treating { color: #2563eb; }
 .status.discharged { color: #15803d; }
-.status.transferred { color: #c2410c; }
 
 .res { margin-bottom: 14px; }
 .res-top { display: flex; justify-content: space-between; font-weight: 600; text-transform: capitalize; }
@@ -133,21 +132,6 @@ tr.top td { background: #fff5f5; }
 }
 .toast.error { background: #b91c1c; }
 .hidden { display: none; }
-
-.transfer {
-  margin: 16px 28px 0;
-  padding: 14px 18px;
-  border-radius: 8px;
-  background: #fff7ed;
-  border: 1px solid #fdba74;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-.transfer.hidden { display: none; }
-.transfer p { margin: 0; }
-.transfer div { display: flex; gap: 8px; }
 
 @media (max-width: 1000px) {
   .grid { grid-template-columns: 1fr; }

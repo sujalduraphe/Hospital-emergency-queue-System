@@ -40,8 +40,7 @@ class ResourceAllocator:
             for i in range(DEFAULT_CAPACITY[rtype]):
                 self.add_resource(rtype)
 
-    # Give the first free resource of this type. Returns None if none is free
-    # (the server then uses Dijkstra to find another hospital).
+    # Give the first free resource of this type. Returns None if none is free.
     def allocate(self, patient, rtype):
         if len(self.free[rtype]) == 0:
             return None

@@ -2,14 +2,14 @@
 
 Data Structures using Python - MCA project.
 
-A hospital emergency system that treats the most critical patient first (not first come, first served), assigns beds / ICU / ventilators, and finds the nearest other hospital when nothing is free. It runs as a website and stores all data in MongoDB Atlas.
+A hospital emergency system that treats the most critical patient first (not first come, first served), and assigns beds / ICU / ventilators. It runs as a website and stores all data in MongoDB Atlas.
 
 ## SDG goals
 
 | SDG | How the project supports it |
 |---|---|
 | SDG 3 - Good Health and Well-being | Critical patients are treated first (about 9x faster than first come, first served, see simulation) |
-| SDG 9 - Industry, Innovation and Infrastructure | Better use of limited beds, ICU and ventilators, and routing to nearby hospitals |
+| SDG 9 - Industry, Innovation and Infrastructure | Better use of limited beds, ICU and ventilators |
 | SDG 10 - Reduced Inequalities | Priority depends only on how sick the patient is |
 
 ## How to run
@@ -32,10 +32,9 @@ Stop the website with Ctrl+C. On Windows use `python` instead of `python3`.
 | Dictionary (hash map) | `services/triage.py` | Find a patient by ID | O(1) |
 | Queue (`deque`) | `services/allocator.py` | Free beds / ICU / ventilators | O(1) |
 | Linked list | `ds/linked_list.py` | Each patient's treatment history | append O(1) |
-| Graph + Dijkstra | `ds/graph.py` | Nearest hospital with a free resource | O((V + E) log V) |
 | Merge sort | `services/reports.py` | Sorted queue and reports | O(n log n) |
 
-The heap, linked list, graph, Dijkstra and merge sort are written by hand.
+The heap, linked list and merge sort are written by hand.
 
 ## Features
 
@@ -49,7 +48,7 @@ The heap, linked list, graph, Dijkstra and merge sort are written by hand.
 8. View resources
 9. Reports
 
-When no resource is free, "Treat next patient" uses Dijkstra to offer a transfer to the nearest hospital.
+When no resource of the needed type is free, the app says so and the patient stays under treatment without one.
 
 ## Data storage
 
@@ -71,9 +70,9 @@ MongoDB collections: `patients` (one document per patient), `resources` (one per
 server.py        website server (Python standard library only)
 storage.py       saves to MongoDB
 simulate.py      heap vs normal queue simulation (chart needs: pip install matplotlib)
-ds/              heap, linked list, graph
+ds/              heap, linked list
 models/          Patient, Resource
-services/        triage, allocator, routing, reports
+services/        triage, allocator, reports
 web/             index.html, style.css, app.js
 tests/           unit tests
 ```
