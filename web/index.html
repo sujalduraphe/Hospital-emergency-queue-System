@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hospital Emergency Queue</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Hospital Emergency Queue &amp; Resource System</h1>
+    </div>
+    <button id="undoBtn" class="secondary" disabled>Undo last action</button>
+  </header>
+
+  <div id="stats" class="stats"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Shown when nothing is free: nearest hospital found by Dijkstra -->
+  <div id="transferBox" class="transfer hidden">
+    <p id="transferText"></p>
+    <div>
+      <button id="transferYes">Transfer patient</button>
+      <button id="transferNo" class="secondary">Keep here</button>
+    </div>
+  </div>
+
+  <main class="grid">
+    <!-- Register: severity is suggested from the symptoms (staff can change it) -->
+    <section class="card">
+      <h2>Register patient</h2>
+      <form id="registerForm">
+        <label>Name <input name="name" required maxlength="60"></label>
+        <label>Age <input name="age" type="number" min="0" max="120" required></label>
+        <label>Symptoms <input name="symptoms" id="symptoms" placeholder="e.g. chest pain, fever, fracture"></label>
+        <label>Severity
+          <select name="severity">
+            <option value="">Auto (from symptoms)</option>
+            <option value="1">1 - Critical</option>
+            <option value="2">2 - Emergency</option>
+            <option value="3">3 - Urgent</option>
+            <option value="4">4 - Less urgent</option>
+            <option value="5">5 - Minor</option>
+          </select>
+        </label>
+        <p class="hint" id="suggestHint"></p>
+        <button type="submit">Register</button>
+      </form>
+    </section>
+
+    <!-- Waiting queue: sorted by severity, then arrival (top row = next patient) -->
+    <section class="card span2">
+      <div class="card-head">
+        <h2>Waiting queue</h2>
+        <div class="inline">
+          <select id="treatResource">
+            <option value="auto">Resource: suggested</option>
+            <option value="icu">ICU</option>
+            <option value="bed">Bed</option>
+            <option value="ventilator">Ventilator</option>
+            <option value="none">None</option>
+          </select>
+          <button id="treatBtn">Treat next patient</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>ID</th><th>Name</th><th>Age</th><th>Severity</th><th>Symptoms</th><th>Change severity</th></tr></thead>
+        <tbody id="queueBody"></tbody>
+      </table>
+      <p class="empty" id="queueEmpty">No patients waiting.</p>
+    </section>
+
+    <!-- Resources: free and used beds, ICU slots and ventilators -->
+    <section class="card">
+      <h2>Resources</h2>
+      <div id="resources"></div>
+    </section>
+
+    <!-- Patients seen: under treatment, discharged or transferred -->
+    <section class="card span2">
+      <h2>Patients seen</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Severity</th><th>Status</th><th>Resource</th><th>Waited</th><th>Actions</th></tr></thead>
+        <tbody id="seenBody"></tbody>
+      </table>
+      <p class="empty" id="seenEmpty">Nobody treated yet.</p>
+    </section>
+
+    <!-- Search: dictionary lookup by ID, history comes from the linked list -->
+    <section class="card">
+      <h2>Search patient</h2>
+      <form id="searchForm" class="inline">
+        <input id="searchPid" placeholder="Patient ID, e.g. P0001" required>
+        <button type="submit">Search</button>
+      </form>
+      <div id="searchResult"></div>
+    </section>
+
+    <!-- Reports: average and longest waiting times -->
+    <section class="card">
+      <h2>Reports</h2>
+      <div id="reports"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
